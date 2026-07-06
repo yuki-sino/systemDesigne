@@ -6,7 +6,7 @@ from collections import Counter
 from copy import deepcopy as cp
 import math
 
-def ucb_distribution(Q, state, actions, agent):
+def ucb(Q, state, actions, agent):
   c = agent.eps
   count_action = agent._count_action
   
@@ -33,9 +33,9 @@ def ucb_distribution(Q, state, actions, agent):
     action_selected = actions[idx[0][0]]
 
   actionprop = [1 if action == action_selected else 0 for action in actions]
-  return tuple(action_selected)
+  return tuple(actionprop)
 
-def reverse_avoidance_distribution(Q, state, actions, agent):
+def reverse_avoid(Q, state, actions, agent):
 
   last_action = agent._last_action
 
@@ -58,7 +58,7 @@ def reverse_avoidance_distribution(Q, state, actions, agent):
   
   return tuple(probs)
 
-def wall_avoidance_distribution(Q, state, actions, agent):
+def wall_avoid(Q, state, actions, agent):
     x, y = state
     w, h = agent._width, agent._height
     

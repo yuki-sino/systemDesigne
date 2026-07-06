@@ -5,19 +5,17 @@ import matplotlib.animation as animation
 from collections import Counter
 from copy import deepcopy as cp
 
-from Env import Env
-from Env2 import Env2
 from OffAgent import OffPolicyAgent
 from Sim import sim
 import Policy as pol
+import Policy_yuki_sino as yuki
+import Policy_24rd172 as yasu
 from Env3 import Env3
 
-
 # main
-episode = 1000
-# env = Env()
+episode = 250
 env = Env3()
-agent = OffPolicyAgent(env.width, env.height, param=(0.1, 0.9, 0.1, 0.01), behavior_policies=[pol.greedy_distribution, pol.softmax_distribution, pol.mv, pol.mv_selectRisk, pol.ucb_distribution], policy_rate=[0,1,0.3,0, 0],  name='UCB')
+agent = OffPolicyAgent(env, param=(0.1, 0.9, 0.1, 0.1), behavior_policies=[pol.e_greedy_distribution], policy_rate=[1],  name='UCB')
 
 steps_Q_e_greedy, countAll, last_path = sim(epi=episode, env=env, agent=agent)
 
