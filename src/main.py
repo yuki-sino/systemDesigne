@@ -13,7 +13,7 @@ import Policy_24rd172 as yasu
 from Env3 import Env3
 
 # main
-episode = 250
+episode = 400
 env = Env3()
 agent = OffPolicyAgent(env, param=(0.1, 0.9, 0.1, 0.1), behavior_policies=[pol.e_greedy_distribution], policy_rate=[1],  name='UCB')
 
