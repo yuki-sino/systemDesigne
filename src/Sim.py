@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from collections import Counter
 from copy import deepcopy as cp
+import seaborn as sns
 
 from Env import Env
 from BaseAgent import BaseAgent
@@ -78,10 +79,18 @@ def sim(epi, env, agent):
           state_print = True
           agent._behavior_policy = pol.select_greedy
 
-  # gitアニメーションとして保存
-  ani = animation.ArtistAnimation(fig, ims, blit=True, interval=1000, repeat_delay=1000)
-  ani.save("../ToMe/test.gif", writer='imagemagick')
-  agent.print_optimal()
+  # 1. マップと同じサイズの空の2次元配列を作成
+  width, height = 14, 10
+  heatmap_data = np.zeros((height, width))
 
+  # 2. countAll のデータを配列に流し込む
+  for (x, y), count in countAll.items():
+    # 環境の座標定義（インデックス）に合わせて代入
+    heatmap_data[y, x] = count 
+
+  # 3. ヒートマップとして描画
+  sns.heatmap(heatmap_data, annot=True, fmt=".0f", cmap="Reds")
+  plt.title("State Visitation Heatmap")
+  plt.show()
 
   return steps, countAll, last_path
