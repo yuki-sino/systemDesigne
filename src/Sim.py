@@ -77,8 +77,13 @@ def sim(epi, env, agent):
       # 最後はeval 用
       if ep == episode - 2:
           state_print = True
-          agent._behavior_policy = pol.select_greedy
+          agent._behavior_policies = [pol.greedy_distribution]
+          agent._policy_rate = np.array([1.0])
 
+  # gitアニメーションとして保存
+  ani = animation.ArtistAnimation(fig, ims, blit=True, interval=1000, repeat_delay=1000)
+  ani.save("../ToMe/test.gif", writer='imagemagick')
+  # agent.print_optimal()
   # 1. マップと同じサイズの空の2次元配列を作成
   width, height = 14, 10
   heatmap_data = np.zeros((height, width))
