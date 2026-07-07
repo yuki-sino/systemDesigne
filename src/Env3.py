@@ -85,14 +85,14 @@ class Env3(Env2):
             next_x, next_y = coordinate_x, coordinate_y
             r = self.R_WALL
         elif state_val == 5:
-            raw_r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_1)
-            r = max(-5.0, min(3.0, raw_r))
+            r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_1)
+            # r = max(-5.0, min(3.0, raw_r))
         elif state_val == 6:
-            raw_r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_2)
-            r = max(-5.0, min(3.0, raw_r))
+            r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_2)
+            # r = max(-5.0, min(3.0, raw_r))
         elif state_val == 7:
-            raw_r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_3)
-            r = max(-5.0, min(3.0, raw_r))
+            r = random.gauss(self.R_GAUSS_MU, self.R_GAUSS_SIGMA_3)
+            # r = max(-5.0, min(3.0, raw_r))
         else:  # 通常の道
             r = self.R_STEP
 
