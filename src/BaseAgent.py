@@ -33,6 +33,10 @@ class BaseAgent(object):
     # VARIANCE
     self._alpha_v = param[3] #分散用学習率
     self._tau = 0.1 # 温度パラメータ 0に近いほどグリーディー
+    # self._risk_alpha_decay = 0.99
+    # self._risk_alpha_min = 0.0
+
+    self._risk_alpha = 1.0
 
     self._current_s = None
     self._update_s = None

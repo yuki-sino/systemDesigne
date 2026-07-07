@@ -76,12 +76,13 @@ def sim(epi, env, agent):
       # 最後はeval 用
       if ep == episode - 2:
           state_print = True
-          agent._behavior_policy = pol.select_greedy
+          agent._behavior_policies = [pol.greedy_distribution]
+          agent._policy_rate = np.array([1.0])
 
   # gitアニメーションとして保存
   ani = animation.ArtistAnimation(fig, ims, blit=True, interval=1000, repeat_delay=1000)
   ani.save("../ToMe/test.gif", writer='imagemagick')
-  agent.print_optimal()
+  # agent.print_optimal()
 
 
   return steps, countAll, last_path
