@@ -124,8 +124,14 @@ class Env3(Env2):
                 ax.add_patch(rect)
                 
     def imaging(self, list2d):
-        plt.xlim(0, self.width)
-        plt.ylim(self.height, 0)
+
+
+        plt.figure(figsize=(6, 6))
+        ax = plt.gca()
+        ax.set_xlim(0, self.width)
+        ax.set_ylim(self.height, 0)
+        ax.set_aspect('equal')  # ← これを追加：1データ単位あたりの縦横ピクセル比を揃える
+
         rows = np.arange(self.width + 1)
         cols = np.arange(self.height + 1)
         X, Y = np.meshgrid(rows, cols)
