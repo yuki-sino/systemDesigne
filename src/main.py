@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from collections import Counter
 from copy import deepcopy as cp
+import seaborn as sns
 
 from OffAgent import OffPolicyAgent
 from Sim import sim
@@ -15,43 +16,61 @@ from Env3 import Env3
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 # main
-episode = 1000
+episode = 350
 env = Env3()
-agent = OffPolicyAgent(env, param=(0.1, 0.9, 0.1, 0.1), behavior_policies=[pol.e_greedy_distribution, yuki.mv, yasu.ucb], policy_rate=[1,0.5,0.2],  name='UCB')
+agent = OffPolicyAgent(env, param=(0.1, 0.9, 0.1, 0.1), behavior_policies=[pol.e_greedy_distribution, yuki.mv, yasu.ucb], policy_rate=[1,0,0],  name='UCB')
+agent2 = OffPolicyAgent(env, param=(0.1, 0.9, 1200, 0.1), behavior_policies=[pol.e_greedy_distribution, yuki.mv, yasu.ucb], policy_rate=[0,0,1],  name='e-greedy')
 
+steps_Q_e_greedy2, countAll2, last_path2 = sim(epi=episode, env=env, agent=agent2)
 steps_Q_e_greedy, countAll, last_path = sim(epi=episode, env=env, agent=agent)
+
 # 結果
-plt.figure(figsize=(12.0, 6.0))
-plt.plot(np.arange(episode), steps_Q_e_greedy)
-plt.legend(
-    ['Q_e_greedy',
-     ],
-    loc='upper right'
+width, height = 14, 10
+heatmap_data = np.zeros((height, width))
+for (x, y), count in countAll.items():
+    heatmap_data[y, x] = count 
+plt.figure(figsize=(10, 6))
+sns.heatmap(
+    heatmap_data, 
+    annot=True, 
+    fmt=".0f", 
+    cmap="Reds", 
+    #linewidths=0.8,
+    #linecolor="white",
+    #annot_kws={"size": 10}
 )
+if last_path:
+      x_coords = [p[0] + 0.5 for p in last_path]
+      y_coords = [p[1] + 0.5 for p in last_path]
+      plt.plot(x_coords, y_coords, color="blue", linewidth=3, label="Final Path", zorder=3)
+      plt.scatter(x_coords[0], y_coords[0], color="green", s=150, edgecolors="black", label="Start", zorder=4)
+      plt.scatter(x_coords[-1], y_coords[-1], color="yellow", s=150, edgecolors="black", label="Goal", zorder=4)
+      plt.legend(loc="upper right")
+plt.title("State Visitation Heatmap")
+#plt.savefig("../ToMe/count.png")
+
+
+plt.figure(figsize=(12.0, 6.0))
+plt.plot(np.arange(episode), steps_Q_e_greedy,label='e-greedy')
+plt.plot(np.arange(episode), steps_Q_e_greedy2,label='UCB')
+plt.ylim(0, 4000)
+plt.legend()
 plt.xlabel("Episode")
 plt.ylabel("Steps")
 plt.title("Learning Curve")
 plt.savefig("../ToMe/result.png")
-plt.show()
 
-visit_map = np.zeros((env.width, env.height))
-for (x, y), cnt in countAll.items():
-    visit_map[x][y] = cnt
 
-visit_map = np.log1p(visit_map)
+plt.figure(figsize=(12.0, 6.0))
+plt.plot(np.arange(episode), steps_Q_e_greedy,label='e-greedy')
+plt.plot(np.arange(episode), steps_Q_e_greedy2,label='UCB')
+plt.ylim(0, 1000)
+plt.legend()
+plt.xlabel("Episode")
+plt.ylabel("Steps")
+plt.title("Learning Curve")
+plt.savefig("../ToMe/result2.png")
 
-im = env.imaging(visit_map)
-env.draw_border(env._state, env._color_table)
-env.draw_path(last_path)
-plt.xlabel("X")
-plt.ylabel("Y")
-plt.title("Visit Count Map")
-ax = plt.gca()
-divider = make_axes_locatable(ax)
-cax = divider.append_axes("right", size="5%", pad=0.05)
-plt.colorbar(im, cax=cax, label="log(Visit Count + 1)")
-plt.savefig("../ToMe/visited_map.png")
-plt.show()
 
 q_map = np.zeros((env.width, env.height))
 
@@ -61,7 +80,6 @@ for x in range(env.width):
             agent._Q[((x, y), a)]
             for a in agent._actions
         )
-# q_map = np.log1p(q_map)
 im = env.imaging(q_map)
 env.draw_border(env._state, env._color_table)
 env.draw_path(last_path)
@@ -71,50 +89,27 @@ plt.title("Q-value Map")
 ax = plt.gca()
 divider = make_axes_locatable(ax)
 cax = divider.append_axes("right", size="5%", pad=0.05)
-
 plt.colorbar(im, cax=cax, label="Max Q-value")
+#plt.savefig("../ToMe/q_map.png")
 
-plt.savefig("../ToMe/q_map.png")
-plt.show()
-v_map = np.zeros((env.width, env.height))
 
-# for x in range(env.width):
-#     for y in range(env.height):
-#         v_map[x][y] = max(
-#             agent._V[((x, y), a)]
-#             for a in agent._actions
-#         )
+q_map = np.zeros((env.width, env.height))
 for x in range(env.width):
     for y in range(env.height):
-        incoming_values = []
-        for a in agent._actions:
-            dx, dy = a
-            # このマス(x,y)に行動aで移動してくる元のマス(nx,ny)を逆算
-            nx, ny = x - dx, y - dy
-            if 0 <= nx < env.width and 0 <= ny < env.height:
-                key = ((nx, ny), a)
-                if key in agent._V:
-                    incoming_values.append(agent._V[key])
-
-        if incoming_values:
-            # 最大値にしたい場合
-            v_map[x][y] = max(incoming_values)
-            # 平均値にしたい場合はこちらに置き換え
-            # v_map[x][y] = sum(incoming_values) / len(incoming_values)
-        else:
-            v_map[x][y] = 0  # 流入するマスが無い場合のデフォルト値
-v_map = np.log1p(v_map)
-im = env.imaging(v_map)
+        q_map[x][y] = max(
+            agent._Q[((x, y), a)]
+            for a in agent._actions
+        )
+im = env.imaging(q_map)
 env.draw_border(env._state, env._color_table)
-env.draw_path(last_path)
+env.draw_path(last_path2)
 plt.xlabel("X")
 plt.ylabel("Y")
-plt.title("Variance Map")
+plt.title("Q-value Map")
 ax = plt.gca()
 divider = make_axes_locatable(ax)
 cax = divider.append_axes("right", size="5%", pad=0.05)
-plt.colorbar(im, cax=cax, label="log(Variance + 1)")
-plt.savefig("../ToMe/v_map.png")
+plt.colorbar(im, cax=cax, label="Max Q-value")
+#plt.savefig("../ToMe/q_map2.png")
+
 plt.show()
-print('last policy steps')
-print('  Q_e_greedy: \t{} steps'.format(steps_Q_e_greedy[-1]))
