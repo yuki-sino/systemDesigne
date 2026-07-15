@@ -47,10 +47,10 @@ class Env3(Env2):
         self._color_table = {
             0: None,        # 通常マス
             1: "limegreen", # スタート
-            2: "#fffb00", # ゴール
+            2: "#ffae00", # ゴール
             3: "red",       # 崖
             4: "black",     # 壁
-            5: "#8800ff", # 分散
+            5: "#8400ff", # 分散
             6: "#ad58ff",
             7: "#d1a2ff",
         }
@@ -105,7 +105,7 @@ class Env3(Env2):
     def draw_border(self, border_map, color_table):
         ax = plt.gca()
         goal_x, goal_y = self._goal
-        border_map[goal_x][goal_y] = self._goal
+        border_map[goal_x][goal_y] = 2
 
         for x in range(self.width):
             for y in range(self.height):
@@ -117,13 +117,15 @@ class Env3(Env2):
                 rect = Rectangle(
                     (x, y),
                     1, 1,
-                    fill=False,
+                    fill = False,
+                    # fill=True,
+                    # facecolor=color,
                     edgecolor=color,
                     linewidth=3
                 )
                 ax.add_patch(rect)
                 
-    def imaging(self, list2d):
+    def imaging(self, list2d = None):
 
 
         plt.figure(figsize=(6, 6))
@@ -135,9 +137,12 @@ class Env3(Env2):
         rows = np.arange(self.width + 1)
         cols = np.arange(self.height + 1)
         X, Y = np.meshgrid(rows, cols)
-        C = list(map(list, zip(*list2d)))
+        im = None
+        if list2d is not None:
+            C = list(map(list, zip(*list2d)))
 
-        im = plt.pcolor(X, Y, C, cmap="Blues")
+            im = plt.pcolor(X, Y, C, cmap="Blues")
+
         plt.grid(True, which='both', axis='both', linestyle='-', color='k')
         return im
 

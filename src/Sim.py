@@ -51,7 +51,8 @@ def sim(epi, env, agent):
       #エピソード主要部、終端状態までループ
       while(not term):
           s = env.get_state() # 環境から状態を観測
-          countAll[s] += 1
+          if not state_print:
+            countAll[s] += 1
           if state_print:
               last_path.append(s)
               
